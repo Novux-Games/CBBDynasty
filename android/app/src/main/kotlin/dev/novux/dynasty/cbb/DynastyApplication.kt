@@ -41,6 +41,7 @@ import dev.novux.dynasty.cbb.data.preseason.TournamentInvitesRepository
 import dev.novux.dynasty.cbb.data.preseason.PreseasonProgressRepository
 import dev.novux.dynasty.cbb.data.offseason.OffseasonWeekTwoRepository
 import dev.novux.dynasty.cbb.data.signingday.SigningDayRepository
+import dev.novux.dynasty.cbb.data.legal.AgeGateRepository
 import dev.novux.dynasty.cbb.data.settings.AppSettingsRepository
 import dev.novux.dynasty.cbb.database.DynastyDatabase
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +53,9 @@ class DynastyApplication : Application() {
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     lateinit var appSettingsRepository: AppSettingsRepository
+        private set
+
+    lateinit var ageGateRepository: AgeGateRepository
         private set
 
     lateinit var saveSlotRepository: SaveSlotRepository
@@ -262,6 +266,7 @@ class DynastyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         appSettingsRepository = AppSettingsRepository(applicationContext)
+        ageGateRepository = AgeGateRepository(applicationContext)
         notificationFeedRepository = dev.novux.dynasty.cbb.data.notification.NotificationFeedRepository(
             applicationContext,
         )

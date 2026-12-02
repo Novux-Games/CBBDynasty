@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
     settingsRepository: AppSettingsRepository,
+    allowsHttpsPackImport: Boolean = true,
     onBack: () -> Unit,
     onOpenPackImport: () -> Unit = {},
 ) {
@@ -203,6 +204,14 @@ fun SettingsScreen(
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(vertical = 8.dp),
         )
+        if (!allowsHttpsPackImport) {
+            Text(
+                text = stringResource(R.string.age_gate_pack_import_unavailable),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
         Button(
             onClick = onOpenPackImport,
             modifier = Modifier.fillMaxWidth(),
