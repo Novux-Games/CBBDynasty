@@ -55,10 +55,17 @@ private enum class ImportTab { FileOrPaste, Url }
 fun IdentityPackImportScreen(
     packRepository: PackRepository,
     dynastyMembershipYear: String?,
+    allowsHttpsPackImport: Boolean = true,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val importTabs =
+        if (allowsHttpsPackImport) {
+            ImportTab.entries
+        } else {
+            listOf(ImportTab.FileOrPaste)
+        }
     var tabIndex by remember { mutableIntStateOf(0) }
     var attestationChecked by remember { mutableStateOf(false) }
     var pasteBody by remember { mutableStateOf("") }
@@ -155,25 +162,34 @@ fun IdentityPackImportScreen(
             modifier = Modifier.padding(top = 4.dp),
         )
         Spacer(modifier = Modifier.height(16.dp))
-        PrimaryTabRow(selectedTabIndex = tabIndex) {
-            ImportTab.entries.forEachIndexed { index, tab ->
-                Tab(
-                    selected = tabIndex == index,
-                    onClick = { tabIndex = index },
-                    text = {
-                        Text(
-                            when (tab) {
-                                ImportTab.FileOrPaste -> stringResource(R.string.pack_import_tab_paste)
-                                ImportTab.Url -> stringResource(R.string.pack_import_tab_url)
-                            },
-                        )
-                    },
-                )
+        if (importTabs.size > 1) {
+            PrimaryTabRow(selectedTabIndex = tabIndex) {
+                importTabs.forEachIndexed { index, tab ->
+                    Tab(
+                        selected = tabIndex == index,
+                        onClick = { tabIndex = index },
+                        text = {
+                            Text(
+                                when (tab) {
+                                    ImportTab.FileOrPaste -> stringResource(R.string.pack_import_tab_paste)
+                                    ImportTab.Url -> stringResource(R.string.pack_import_tab_url)
+                                },
+                            )
+                        },
+                    )
+                }
             }
+            Spacer(modifier = Modifier.height(12.dp))
+        } else if (!allowsHttpsPackImport) {
+            Text(
+                text = stringResource(R.string.age_gate_pack_import_unavailable),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-        when (ImportTab.entries[tabIndex]) {
+        when (importTabs[tabIndex.coerceIn(0, importTabs.lastIndex)]) {
             ImportTab.FileOrPaste -> {
                 OutlinedButton(
                     onClick = {

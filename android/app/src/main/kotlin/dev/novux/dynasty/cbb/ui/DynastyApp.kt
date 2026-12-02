@@ -28,6 +28,9 @@ import dev.novux.dynasty.cbb.core.awards.YearlyAwardsSeasonArchive
 import dev.novux.dynasty.cbb.core.balance.injuryTuning
 import dev.novux.dynasty.cbb.core.calendar.CalendarPhase
 import dev.novux.dynasty.cbb.core.settings.AppSettings
+import dev.novux.dynasty.cbb.core.legal.AgeExperienceBand
+import dev.novux.dynasty.cbb.core.legal.FamiliesSdkGatePolicy
+import dev.novux.dynasty.cbb.core.shell.LaunchAgeGateOrderPolicy
 import dev.novux.dynasty.cbb.core.shell.LaunchResumeSkipStudioPolicy
 import dev.novux.dynasty.cbb.core.advance.UserLeagueGameIds
 import dev.novux.dynasty.cbb.core.dashboard.InSeasonWeekGames
@@ -82,8 +85,10 @@ import dev.novux.dynasty.cbb.ui.news.NewsHubScreen
 import dev.novux.dynasty.cbb.ui.seasonreview.SeasonReviewScreen
 import dev.novux.dynasty.cbb.core.shell.SplashBootstrapPhase
 import dev.novux.dynasty.cbb.core.shell.SplashReadyGatePolicy
+import dev.novux.dynasty.cbb.ui.shell.AgeGateScreen
 import dev.novux.dynasty.cbb.ui.shell.SplashScreen
 import dev.novux.dynasty.cbb.ui.shell.StudioScreen
+import dev.novux.dynasty.cbb.data.legal.AgeGateRepository
 import dev.novux.dynasty.cbb.ui.theme.DynastyTheme
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -100,27 +105,31 @@ fun DynastyApp(
         LocalContext.current.requireDynastyApplication().coachingCarouselRepository,
     recruitingEconomyRepository: dev.novux.dynasty.cbb.data.recruiting.RecruitingEconomyRepository =
         LocalContext.current.requireDynastyApplication().recruitingEconomyRepository,
+    ageGateRepository: AgeGateRepository =
+        LocalContext.current.requireDynastyApplication().ageGateRepository,
 ) {
     DynastyTheme {
         var launchSettings by remember { mutableStateOf<AppSettings?>(null) }
         val appSettings by settingsRepository.settingsFlow.collectAsState(initial = AppSettings())
+        val experienceBand by ageGateRepository.experienceBandFlow.collectAsState(initial = null)
         val scope = rememberCoroutineScope()
 
         LaunchedEffect(settingsRepository) {
             launchSettings = settingsRepository.currentSettings()
         }
 
-        if (launchSettings == null) {
+        if (launchSettings == null || experienceBand == null) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background),
             )
         } else {
+            val resolvedExperienceBand = experienceBand!!
             var studioBeatConsumed by rememberSaveable {
                 mutableStateOf(launchSettings!!.skipStudioIntro)
             }
-            val startRoute = if (
+            val shellEntryRoute = if (
                 LaunchResumeSkipStudioPolicy.shouldBypassStudioBeat(
                     skipStudioIntroSetting = launchSettings!!.skipStudioIntro,
                     studioBeatConsumed = studioBeatConsumed,
@@ -130,6 +139,12 @@ fun DynastyApp(
             } else {
                 AppRoute.Studio.route
             }
+            val startRoute = if (LaunchAgeGateOrderPolicy.requiresAgeGateScreen(resolvedExperienceBand)) {
+                AppRoute.AgeGate.route
+            } else {
+                shellEntryRoute
+            }
+            val allowsHttpsPackImport = FamiliesSdkGatePolicy.allowsHttpsPackImport(resolvedExperienceBand)
             val navController = rememberNavController()
             val continueSlot by saveSlotRepository.observeContinueSlot()
                 .collectAsState(initial = null)
@@ -355,6 +370,16 @@ fun DynastyApp(
                 startDestination = startRoute,
                 modifier = Modifier.padding(padding),
             ) {
+                composable(AppRoute.AgeGate.route) {
+                    AgeGateScreen(
+                        ageGateRepository = ageGateRepository,
+                        onAgeGateCompleted = {
+                            navController.navigate(shellEntryRoute) {
+                                popUpTo(AppRoute.AgeGate.route) { inclusive = true }
+                            }
+                        },
+                    )
+                }
                 composable(AppRoute.Studio.route) {
                     StudioScreen(
                         onFinished = {
@@ -861,6 +886,7 @@ fun DynastyApp(
                 composable(AppRoute.Settings.route) {
                     SettingsScreen(
                         settingsRepository = settingsRepository,
+                        allowsHttpsPackImport = allowsHttpsPackImport,
                         onBack = { navController.popBackStack() },
                         onOpenPackImport = { navController.navigate(AppRoute.PackImport.route) },
                     )
@@ -880,6 +906,7 @@ fun DynastyApp(
                     IdentityPackImportScreen(
                         packRepository = app.packRepository,
                         dynastyMembershipYear = dynastyMembershipYear,
+                        allowsHttpsPackImport = allowsHttpsPackImport,
                         onBack = { navController.popBackStack() },
                     )
                 }

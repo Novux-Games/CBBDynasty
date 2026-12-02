@@ -26,7 +26,10 @@ class Api34AppLaunchSmokeTest {
             val hasStudio = runCatching {
                 composeRule.onNodeWithText("Novux Games", ignoreCase = true).assertIsDisplayed()
             }.isSuccess
-            hasTapToPlay || hasStudio
+            val hasAgeGate = runCatching {
+                composeRule.onNodeWithText("Enter your date of birth", ignoreCase = true).assertIsDisplayed()
+            }.isSuccess
+            hasTapToPlay || hasStudio || hasAgeGate
         }
     }
 }

@@ -4,6 +4,9 @@ package dev.novux.dynasty.cbb.ui.navigation
  * Pre-dynasty shell — [planning/app-shell.md], [planning/game-start.md].
  */
 sealed class AppRoute(val route: String) {
+    /** Neutral age screen — Google Play Families Policy ([MEGA-LEGAL-001]). */
+    data object AgeGate : AppRoute("age_gate")
+
     data object Studio : AppRoute("studio")
 
     data object Splash : AppRoute("splash")
