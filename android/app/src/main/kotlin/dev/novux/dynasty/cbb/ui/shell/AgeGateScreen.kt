@@ -31,17 +31,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.novux.dynasty.cbb.R
 import dev.novux.dynasty.cbb.core.legal.NeutralAgeScreenPolicy
+import dev.novux.dynasty.cbb.core.shell.AgeGatePersistNavigationPolicy
 import dev.novux.dynasty.cbb.data.legal.AgeGateRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Neutral age screen — Google Play Families Policy ([NeutralAgeScreenPolicy]). */
+/** Neutral age screen — Google Play Families Policy ([NeutralAgeScreenPolicy], [AgeGatePersistNavigationPolicy]). */
 @Composable
 fun AgeGateScreen(
     ageGateRepository: AgeGateRepository,
-    onAgeGateCompleted: () -> Unit,
+    /** Persist finished; parent navigates when [experienceBand] flow updates ([AgeGatePersistNavigationPolicy]). */
+    onAgeGatePersisted: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -141,7 +143,7 @@ fun AgeGateScreen(
                             withContext(Dispatchers.IO + NonCancellable) {
                                 runCatching { ageGateRepository.completeAgeGate(parsed.date) }
                             }
-                            onAgeGateCompleted()
+                            onAgeGatePersisted()
                         }
                     }
                     NeutralAgeScreenPolicy.BirthDateParseResult.EmptyField ->

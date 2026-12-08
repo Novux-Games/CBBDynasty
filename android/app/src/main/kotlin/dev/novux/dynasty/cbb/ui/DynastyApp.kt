@@ -30,6 +30,7 @@ import dev.novux.dynasty.cbb.core.calendar.CalendarPhase
 import dev.novux.dynasty.cbb.core.settings.AppSettings
 import dev.novux.dynasty.cbb.core.legal.AgeExperienceBand
 import dev.novux.dynasty.cbb.core.legal.FamiliesSdkGatePolicy
+import dev.novux.dynasty.cbb.core.shell.AgeGatePersistNavigationPolicy
 import dev.novux.dynasty.cbb.core.shell.LaunchAgeGateOrderPolicy
 import dev.novux.dynasty.cbb.core.shell.ShellIntroNavigationPolicy
 import dev.novux.dynasty.cbb.core.shell.LaunchResumeSkipStudioPolicy
@@ -152,7 +153,22 @@ fun DynastyApp(
                 ShellIntroNavigationPolicy.splashToHomePopUpInclusive(shellEntryRoute)
             }
             val allowsHttpsPackImport = FamiliesSdkGatePolicy.allowsHttpsPackImport(resolvedExperienceBand)
+            var awaitingShellNavigationAfterAgeGate by remember { mutableStateOf(false) }
             val navController = rememberNavController()
+            LaunchedEffect(awaitingShellNavigationAfterAgeGate, resolvedExperienceBand, shellEntryRoute) {
+                if (
+                    !AgeGatePersistNavigationPolicy.shouldNavigateToShell(
+                        awaitingNavigation = awaitingShellNavigationAfterAgeGate,
+                        experienceBand = resolvedExperienceBand,
+                    )
+                ) {
+                    return@LaunchedEffect
+                }
+                awaitingShellNavigationAfterAgeGate = false
+                navController.navigate(shellEntryRoute) {
+                    popUpTo(AppRoute.AgeGate.route) { inclusive = true }
+                }
+            }
             val continueSlot by saveSlotRepository.observeContinueSlot()
                 .collectAsState(initial = null)
             val context = LocalContext.current
@@ -380,11 +396,7 @@ fun DynastyApp(
                 composable(AppRoute.AgeGate.route) {
                     AgeGateScreen(
                         ageGateRepository = ageGateRepository,
-                        onAgeGateCompleted = {
-                            navController.navigate(shellEntryRoute) {
-                                popUpTo(AppRoute.AgeGate.route) { inclusive = true }
-                            }
-                        },
+                        onAgeGatePersisted = { awaitingShellNavigationAfterAgeGate = true },
                     )
                 }
                 composable(AppRoute.Studio.route) {

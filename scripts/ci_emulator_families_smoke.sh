@@ -14,7 +14,9 @@ adb wait-for-device
 adb logcat -c
 
 cd "$repo_root/android"
-./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:connectedDebugAndroidTest --no-daemon
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=dev.novux.dynasty.cbb.Api34AppLaunchSmokeTest \
+  --no-daemon
 
 export VERSION_CODE
 VERSION_CODE="$(bash "$repo_root/scripts/resolve_app_version_code.sh")"

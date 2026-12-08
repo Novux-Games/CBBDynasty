@@ -9,6 +9,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import dev.novux.dynasty.cbb.core.legal.AgeExperienceBand
 import dev.novux.dynasty.cbb.core.legal.NeutralAgeScreenPolicy
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
@@ -19,9 +20,9 @@ class AgeGateRepository(
     private val context: Context,
 ) {
     val experienceBandFlow: Flow<AgeExperienceBand> =
-        context.ageGateDataStore.data.map { prefs ->
-            prefs.toExperienceBand()
-        }
+        context.ageGateDataStore.data
+            .map { prefs -> prefs.toExperienceBand() }
+            .distinctUntilChanged()
 
     suspend fun currentExperienceBand(): AgeExperienceBand = experienceBandFlow.first()
 
