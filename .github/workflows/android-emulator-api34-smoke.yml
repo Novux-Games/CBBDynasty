@@ -10,9 +10,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  api34-smoke:
+  emulator-families-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [34, 35, 36]
+    name: api${{ matrix.api-level }}-smoke
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,22 +32,31 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: bash scripts/install_android_sdk.sh
 
-      - name: Install API 34 emulator image
+      - name: Install API ${{ matrix.api-level }} emulator image
         working-directory: ${{ github.workspace }}
-        run: bash scripts/install_android_emulator_api34.sh
+        run: bash scripts/install_android_emulator_api.sh "${{ matrix.api-level }}"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run connected tests on API 34 emulator
+      - name: Run Families emulator smoke (debug + release universal)
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          # GitHub-hosted ubuntu-latest often lacks KVM; allow TCG when HW accel is off.
           ANDROID_I_WANT_MY_TCG: yes
         with:
-          api-level: 34
+          api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: cd android && ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:connectedDebugAndroidTest --no-daemon
+          script: bash scripts/ci_emulator_families_smoke.sh "${{ matrix.api-level }}"
+
+      - name: Upload logcat
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-api${{ matrix.api-level }}-logcat
+          path: |
+            android/logcat.txt
+            android/logcat-release-smoke.txt
+          if-no-files-found: warn

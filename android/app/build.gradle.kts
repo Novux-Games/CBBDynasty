@@ -43,7 +43,6 @@ android {
         versionCode = resolveVersionCode()
         versionName = "0.1.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        testInstrumentationRunnerArguments["clearPackageData"] = "true"
         ndk {
             debugSymbolLevel = "SYMBOL_TABLE"
         }
@@ -66,10 +65,14 @@ android {
         }
     }
 
+    val releaseSmokeDebuggable =
+        providers.gradleProperty("releaseSmokeDebuggable").orNull == "true"
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            isDebuggable = releaseSmokeDebuggable
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -123,7 +126,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
 
     debugImplementation(libs.androidx.compose.ui.tooling)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
+    androidTestImplementation(libs.androidx.compose.ui.test.manifest)
 
     androidTestImplementation(libs.junit)
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

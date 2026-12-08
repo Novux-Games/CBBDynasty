@@ -33,6 +33,7 @@ import dev.novux.dynasty.cbb.R
 import dev.novux.dynasty.cbb.core.legal.NeutralAgeScreenPolicy
 import dev.novux.dynasty.cbb.data.legal.AgeGateRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -137,10 +138,10 @@ fun AgeGateScreen(
                 when (parsed) {
                     is NeutralAgeScreenPolicy.BirthDateParseResult.Ok -> {
                         scope.launch {
-                            onAgeGateCompleted()
-                            withContext(Dispatchers.IO) {
-                                ageGateRepository.completeAgeGate(parsed.date)
+                            withContext(Dispatchers.IO + NonCancellable) {
+                                runCatching { ageGateRepository.completeAgeGate(parsed.date) }
                             }
+                            onAgeGateCompleted()
                         }
                     }
                     NeutralAgeScreenPolicy.BirthDateParseResult.EmptyField ->
