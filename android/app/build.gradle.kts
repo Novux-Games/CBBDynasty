@@ -43,6 +43,7 @@ android {
         versionCode = resolveVersionCode()
         versionName = "0.1.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
         ndk {
             debugSymbolLevel = "SYMBOL_TABLE"
         }
