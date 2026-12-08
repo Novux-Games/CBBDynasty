@@ -148,6 +148,9 @@ fun DynastyApp(
                     shellEntryRoute = shellEntryRoute,
                 )
             }
+            val lockedIntroRootRoute = remember {
+                ShellIntroNavigationPolicy.splashToHomePopUpInclusive(shellEntryRoute)
+            }
             val allowsHttpsPackImport = FamiliesSdkGatePolicy.allowsHttpsPackImport(resolvedExperienceBand)
             val navController = rememberNavController()
             val continueSlot by saveSlotRepository.observeContinueSlot()
@@ -397,13 +400,7 @@ fun DynastyApp(
                         bootstrapPhase = splashPhase,
                         onTapToPlay = {
                             navController.navigate(AppRoute.Home.route) {
-                                if (ShellIntroNavigationPolicy.clearEntireIntroBackStackOnEnterHome()) {
-                                    popUpTo(navController.graph.id) { inclusive = true }
-                                } else {
-                                    popUpTo(navController.graph.startDestinationId) {
-                                        inclusive = true
-                                    }
-                                }
+                                popUpTo(lockedIntroRootRoute) { inclusive = true }
                                 launchSingleTop = true
                             }
                         },

@@ -16,6 +16,9 @@ object ShellIntroNavigationPolicy {
     fun navStartDestinationAtLaunch(requiresAgeGateScreen: Boolean, shellEntryRoute: String): String =
         if (requiresAgeGateScreen) ROUTE_AGE_GATE else shellEntryRoute
 
-    /** True when home should clear the entire intro back stack (not only the graph start id). */
-    fun clearEntireIntroBackStackOnEnterHome(): Boolean = true
+    /**
+     * Inclusive [popUpTo] target when leaving splash for home — the studio/splash entry route
+     * captured at launch (not the age-gate route).
+     */
+    fun splashToHomePopUpInclusive(shellEntryRouteAtLaunch: String): String = shellEntryRouteAtLaunch
 }

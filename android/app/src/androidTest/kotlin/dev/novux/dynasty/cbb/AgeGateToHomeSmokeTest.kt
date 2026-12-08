@@ -2,6 +2,7 @@ package dev.novux.dynasty.cbb
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -42,9 +43,9 @@ class AgeGateToHomeSmokeTest {
                 .assertIsDisplayed()
         }.isSuccess
         if (ageGateVisible) {
-            composeRule.onNodeWithText("Month", ignoreCase = true).performTextInput("01")
-            composeRule.onNodeWithText("Day", ignoreCase = true).performTextInput("15")
-            composeRule.onNodeWithText("Year", ignoreCase = true).performTextInput("1990")
+            composeRule.onNodeWithTag("age_gate_month").performTextInput("01")
+            composeRule.onNodeWithTag("age_gate_day").performTextInput("15")
+            composeRule.onNodeWithTag("age_gate_year").performTextInput("1990")
             composeRule.onNodeWithText("Continue", ignoreCase = true).performClick()
             composeRule.waitUntil(timeoutMillis = 60_000) {
                 val hasTapToPlay = runCatching {

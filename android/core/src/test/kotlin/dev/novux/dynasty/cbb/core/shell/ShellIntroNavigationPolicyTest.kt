@@ -32,4 +32,12 @@ class ShellIntroNavigationPolicyTest {
             ),
         )
     }
+
+    @Test
+    fun splashToHome_usesShellEntryRouteCapturedAtLaunch() {
+        assertEquals(
+            "studio",
+            ShellIntroNavigationPolicy.splashToHomePopUpInclusive("studio"),
+        )
+    }
 }
