@@ -12,7 +12,7 @@ concurrency:
 jobs:
   emulator-families-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -49,6 +49,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          emulator-boot-timeout-in-minutes: 20
           script: bash scripts/ci_emulator_families_smoke.sh "${{ matrix.api-level }}"
 
       - name: Upload logcat

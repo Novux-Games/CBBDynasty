@@ -10,13 +10,17 @@ logcat_release="$repo_root/android/logcat-release-smoke.txt"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 
+capture_logcat() {
+  adb logcat -d >"$logcat_main" 2>/dev/null || true
+}
+
+trap capture_logcat EXIT
+
 adb wait-for-device
 adb logcat -c
 
 cd "$repo_root/android"
-./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=dev.novux.dynasty.cbb.Api34AppLaunchSmokeTest \
-  --no-daemon
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:connectedDebugAndroidTest --no-daemon
 
 export VERSION_CODE
 VERSION_CODE="$(bash "$repo_root/scripts/resolve_app_version_code.sh")"

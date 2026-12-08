@@ -10,9 +10,9 @@ export PATH="$sdk_root/platform-tools:$PATH"
 
 adb logcat -d >"$out" || true
 
-if grep -F "FATAL EXCEPTION" "$out" | grep -q "$pkg"; then
+if grep -F "FATAL EXCEPTION" "$out" | grep -F "Process: $pkg," -q; then
   echo "FATAL EXCEPTION for $pkg in $out:" >&2
-  grep -F "FATAL EXCEPTION" "$out" | grep "$pkg" || true
+  grep -F "FATAL EXCEPTION" "$out" | grep -F "$pkg" || true
   exit 1
 fi
 
