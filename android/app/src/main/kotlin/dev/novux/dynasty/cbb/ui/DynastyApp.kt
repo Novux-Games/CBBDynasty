@@ -31,6 +31,7 @@ import dev.novux.dynasty.cbb.core.settings.AppSettings
 import dev.novux.dynasty.cbb.core.legal.AgeExperienceBand
 import dev.novux.dynasty.cbb.core.legal.FamiliesSdkGatePolicy
 import dev.novux.dynasty.cbb.core.shell.LaunchAgeGateOrderPolicy
+import dev.novux.dynasty.cbb.core.shell.ShellIntroNavigationPolicy
 import dev.novux.dynasty.cbb.core.shell.LaunchResumeSkipStudioPolicy
 import dev.novux.dynasty.cbb.core.advance.UserLeagueGameIds
 import dev.novux.dynasty.cbb.core.dashboard.InSeasonWeekGames
@@ -139,10 +140,13 @@ fun DynastyApp(
             } else {
                 AppRoute.Studio.route
             }
-            val startRoute = if (LaunchAgeGateOrderPolicy.requiresAgeGateScreen(resolvedExperienceBand)) {
-                AppRoute.AgeGate.route
-            } else {
-                shellEntryRoute
+            val requiresAgeGateScreen =
+                LaunchAgeGateOrderPolicy.requiresAgeGateScreen(resolvedExperienceBand)
+            val lockedNavStartDestination = remember {
+                ShellIntroNavigationPolicy.navStartDestinationAtLaunch(
+                    requiresAgeGateScreen = requiresAgeGateScreen,
+                    shellEntryRoute = shellEntryRoute,
+                )
             }
             val allowsHttpsPackImport = FamiliesSdkGatePolicy.allowsHttpsPackImport(resolvedExperienceBand)
             val navController = rememberNavController()
@@ -367,7 +371,7 @@ fun DynastyApp(
             ) { padding ->
             NavHost(
                 navController = navController,
-                startDestination = startRoute,
+                startDestination = lockedNavStartDestination,
                 modifier = Modifier.padding(padding),
             ) {
                 composable(AppRoute.AgeGate.route) {
@@ -393,9 +397,14 @@ fun DynastyApp(
                         bootstrapPhase = splashPhase,
                         onTapToPlay = {
                             navController.navigate(AppRoute.Home.route) {
-                                popUpTo(navController.graph.startDestinationId) {
-                                    inclusive = true
+                                if (ShellIntroNavigationPolicy.clearEntireIntroBackStackOnEnterHome()) {
+                                    popUpTo(navController.graph.id) { inclusive = true }
+                                } else {
+                                    popUpTo(navController.graph.startDestinationId) {
+                                        inclusive = true
+                                    }
                                 }
+                                launchSingleTop = true
                             }
                         },
                         onRetryLoad = { splashLoadAttempt++ },
