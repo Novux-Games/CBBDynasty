@@ -60,4 +60,5 @@ jobs:
           path: |
             android/logcat.txt
             android/logcat-release-smoke.txt
+            android/logcat-release-instrumented.txt
           if-no-files-found: warn

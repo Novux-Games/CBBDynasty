@@ -43,9 +43,19 @@ android {
         versionCode = resolveVersionCode()
         versionName = "0.1.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        val releaseR8Test = "dev.novux.dynasty.cbb.ReleaseR8FamiliesSmokeTest"
+        if (project.findProperty("releaseSmokeTestOnly") == "true") {
+            testInstrumentationRunnerArguments += mapOf("class" to releaseR8Test)
+        } else {
+            testInstrumentationRunnerArguments += mapOf("notClass" to releaseR8Test)
+        }
         ndk {
             debugSymbolLevel = "SYMBOL_TABLE"
         }
+    }
+
+    if (project.findProperty("emulatorReleaseSmoke") == "true") {
+        testBuildType = "release"
     }
 
     signingConfigs {

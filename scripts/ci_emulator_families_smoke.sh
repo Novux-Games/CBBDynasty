@@ -6,6 +6,7 @@ api_level="${1:-34}"
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 logcat_main="$repo_root/android/logcat.txt"
 logcat_release="$repo_root/android/logcat-release-smoke.txt"
+logcat_release_instr="$repo_root/android/logcat-release-instrumented.txt"
 
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
@@ -28,9 +29,11 @@ export VERSION_CODE
 echo "Release smoke versionCode=$VERSION_CODE (API $api_level)"
 
 bash "$repo_root/scripts/build_release_universal_apk.sh"
-bash "$repo_root/scripts/emulator_release_universal_families_smoke.sh" \
+bash "$repo_root/scripts/emulator_universal_sideload_launch_smoke.sh" \
   "$repo_root/android/app/build/outputs/sideload/release/universal.apk" \
   "$logcat_release"
+bash "$repo_root/scripts/emulator_release_universal_families_smoke.sh" \
+  "$repo_root/android/logcat-release-instrumented.txt"
 
 adb logcat -d >"$logcat_main"
 bash "$repo_root/scripts/emulator_capture_logcat.sh" "$logcat_main" "dev.novux.dynasty.cbb"
