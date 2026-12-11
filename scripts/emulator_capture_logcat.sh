@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
-# Capture device logcat and fail on app FATAL EXCEPTION (Play stability smoke).
 set -euo pipefail
 
 out="${1:-logcat.txt}"
-pkg="${2:-dev.novux.dynasty.cbb}"
+pkg="${2:-com.dynasty.cbb}"
+adb logcat -d -b crash -b main -v brief >"$out"
 
-sdk_root="${ANDROID_HOME:-$HOME/Android/Sdk}"
-export PATH="$sdk_root/platform-tools:$PATH"
-
-adb logcat -d >"$out" || true
-
-if grep -F "FATAL EXCEPTION" "$out" | grep -F "Process: $pkg," -q; then
-  echo "FATAL EXCEPTION for $pkg in $out:" >&2
-  grep -F "FATAL EXCEPTION" "$out" | grep -F "$pkg" || true
-  exit 1
-fi
-
-echo "No FATAL EXCEPTION for $pkg in logcat ($(wc -l <"$out") lines)"
+# AndroidRuntime emits the exception header and Process line separately.
+# Match the exact process or a private subprocess, even if lines interleave.
+awk -v pkg="$pkg" '
+  /AndroidRuntime/ && /Process: / {
+    process = $0
+    sub(/^.*Process: /, "", process)
+    sub(/,.*/, "", process)
+    if (process == pkg || index(process, pkg ":") == 1) {
+      print "::error::AndroidRuntime crash in " process
+      failed = 1
+    }
+  }
+  END { exit failed }
+' "$out"

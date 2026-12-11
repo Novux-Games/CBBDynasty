@@ -19,15 +19,15 @@ activity="dev.novux.dynasty.cbb.MainActivity"
 
 adb wait-for-device
 adb logcat -c
-adb shell pm clear "$pkg" || true
 
 echo "Installing universal release APK: $apk"
 adb install -r "$apk"
 
 adb logcat -c
-adb shell am start -n "$pkg/$activity"
+adb shell pm clear "$pkg"
+adb shell am start -W -n "$pkg/$activity"
 sleep 20
+adb shell pidof "$pkg"
 
-adb logcat -d >"$logcat_out"
-bash "$repo_root/scripts/emulator_capture_logcat.sh" "$logcat_out" "dev.novux.dynasty.cbb"
+bash "$repo_root/scripts/emulator_capture_logcat.sh" "$logcat_out"
 echo "Universal sideload launch smoke OK"
