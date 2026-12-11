@@ -56,6 +56,7 @@ android {
 
     if (project.findProperty("emulatorReleaseSmoke") == "true") {
         testBuildType = "release"
+        buildTypes.getByName("release").testProguardFile("proguard-android-test.pro")
     }
 
     signingConfigs {
