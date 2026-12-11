@@ -22,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -30,14 +31,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.novux.dynasty.cbb.R
 import dev.novux.dynasty.cbb.core.legal.NeutralAgeScreenPolicy
+import dev.novux.dynasty.cbb.core.shell.AgeGatePersistNavigationPolicy
 import dev.novux.dynasty.cbb.data.legal.AgeGateRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-/** Neutral age screen — Google Play Families Policy ([NeutralAgeScreenPolicy]). */
+/** Neutral age screen — Google Play Families Policy ([NeutralAgeScreenPolicy], [AgeGatePersistNavigationPolicy]). */
 @Composable
 fun AgeGateScreen(
     ageGateRepository: AgeGateRepository,
-    onAgeGateCompleted: () -> Unit,
+    /** Persist finished; parent navigates when [experienceBand] flow updates ([AgeGatePersistNavigationPolicy]). */
+    onAgeGatePersisted: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -79,7 +85,9 @@ fun AgeGateScreen(
             placeholder = { Text(stringResource(R.string.age_gate_month_hint)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("age_gate_month"),
         )
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedTextField(
@@ -92,7 +100,9 @@ fun AgeGateScreen(
             placeholder = { Text(stringResource(R.string.age_gate_day_hint)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("age_gate_day"),
         )
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedTextField(
@@ -105,7 +115,9 @@ fun AgeGateScreen(
             placeholder = { Text(stringResource(R.string.age_gate_year_hint)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("age_gate_year"),
         )
 
         errorMessage?.let { message ->
@@ -128,8 +140,10 @@ fun AgeGateScreen(
                 when (parsed) {
                     is NeutralAgeScreenPolicy.BirthDateParseResult.Ok -> {
                         scope.launch {
-                            ageGateRepository.completeAgeGate(parsed.date)
-                            onAgeGateCompleted()
+                            withContext(Dispatchers.IO + NonCancellable) {
+                                runCatching { ageGateRepository.completeAgeGate(parsed.date) }
+                            }
+                            onAgeGatePersisted()
                         }
                     }
                     NeutralAgeScreenPolicy.BirthDateParseResult.EmptyField ->

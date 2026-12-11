@@ -43,9 +43,19 @@ android {
         versionCode = resolveVersionCode()
         versionName = "0.1.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        val releaseR8Test = "dev.novux.dynasty.cbb.ReleaseR8FamiliesSmokeTest"
+        if (project.findProperty("releaseSmokeTestOnly") == "true") {
+            testInstrumentationRunnerArguments += mapOf("class" to releaseR8Test)
+        } else {
+            testInstrumentationRunnerArguments += mapOf("notClass" to releaseR8Test)
+        }
         ndk {
             debugSymbolLevel = "SYMBOL_TABLE"
         }
+    }
+
+    if (project.findProperty("emulatorReleaseSmoke") == "true") {
+        testBuildType = "release"
     }
 
     signingConfigs {
@@ -65,10 +75,14 @@ android {
         }
     }
 
+    val releaseSmokeDebuggable =
+        providers.gradleProperty("releaseSmokeDebuggable").orNull == "true"
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            isDebuggable = releaseSmokeDebuggable
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -122,7 +136,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
 
     debugImplementation(libs.androidx.compose.ui.tooling)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
+    androidTestImplementation(libs.androidx.compose.ui.test.manifest)
 
     androidTestImplementation(libs.junit)
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
