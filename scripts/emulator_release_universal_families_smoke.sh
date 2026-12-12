@@ -12,12 +12,11 @@ adb wait-for-device
 adb logcat -c
 
 cd "$repo_root/android"
-./gradlew :app:connectedDebugAndroidTest \
+./gradlew :app:connectedReleaseAndroidTest \
   -PemulatorReleaseSmoke=true \
   -PreleaseSmokeDebuggable=true \
   -PreleaseSmokeTestOnly=true \
   --no-daemon
 
-adb logcat -d >"$logcat_out"
-bash "$repo_root/scripts/emulator_capture_logcat.sh" "$logcat_out" "dev.novux.dynasty.cbb"
+bash "$repo_root/scripts/emulator_capture_logcat.sh" "$logcat_out"
 echo "Release R8 instrumented Families smoke OK"
